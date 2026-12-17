@@ -77,9 +77,168 @@ main{max-width:760px;margin:0 auto;padding:18px 16px 140px}
 #moreBtn:disabled{background:#cdbfae;box-shadow:none;cursor:default}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (min-width:700px){html,body{font-size:19px}}
+/* ===== ЗАСТАВКА ===== */
+html.sp-lock,html.sp-lock body{overflow:hidden}
+#splash{position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100vh;min-height:100dvh;padding:calc(20px + env(safe-area-inset-top)) 16px calc(64px + env(safe-area-inset-bottom));
+  transition:opacity .3s ease;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#splash.sp-out{opacity:0;pointer-events:none}
+#splash.sp-ready{cursor:pointer}
+.sp-wrap{width:100%;max-width:640px;display:flex;flex-direction:column;align-items:center}
+.sp-head{text-align:center;margin-bottom:clamp(14px,3vh,30px);width:100%}
+.sp-title{font-family:Georgia,"Times New Roman",serif;color:var(--acc);font-size:clamp(24px,6.6vw,44px);line-height:1.15;margin:0;white-space:nowrap}
+.sp-title.sp-wrapok{white-space:normal}
+.sp-sub{margin-top:6px;font-size:15px;color:#5a4f44;letter-spacing:.02em}
+.sp-stage{width:100%;display:flex;flex-direction:column;align-items:center}
+.sp-pic{width:100%;max-height:36vh;max-height:36dvh;aspect-ratio:4/3;display:block}
+.sp-pic path,.sp-arrow path{fill:none;stroke:var(--acc);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:1 1;stroke-dashoffset:0;animation:sp-draw var(--t,.6s) ease-in-out var(--d,0s) both}
+.sp-pic path.thin{stroke-width:1.7;stroke:#b0714f}
+.sp-pic text{fill:var(--ink);font-family:Georgia,serif;font-style:italic;font-size:17px;animation:sp-fade .5s ease var(--d,0s) both}
+.sp-arrow{width:34px;height:34px;flex:none;margin:6px 0}
+.sp-arrow path{stroke-width:2.4}
+.sp-notes{width:100%;max-width:520px}
+.sp-tag{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 8px 2px;animation:sp-fade .5s ease .2s both}
+.sp-card{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:4px 12px 12px 4px;padding:11px 14px;margin:0 0 10px;font-size:clamp(17px,4.4vw,21px);line-height:1.35;color:var(--ink);
+  box-shadow:0 2px 6px rgba(80,50,20,.06);animation:sp-in .6s cubic-bezier(.2,.7,.3,1) var(--d,0s) both}
+.sp-card b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--acc-soft);color:var(--acc);font-size:15px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.sp-hint{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));text-align:center;font-size:15px;color:#5a4f44;
+  opacity:0;transition:opacity .8s ease;pointer-events:none}
+#splash.sp-ready .sp-hint{opacity:1}
+@media (min-aspect-ratio:5/4) and (min-width:600px){
+  .sp-wrap{max-width:1040px}
+  .sp-stage{flex-direction:row;align-items:center;justify-content:center;gap:8px}
+  .sp-pic{width:52%;max-height:62vh;max-height:62dvh}
+  .sp-arrow{transform:rotate(-90deg);margin:0 4px}
+  .sp-notes{width:44%}
+}
+@media (min-width:700px) and (min-height:700px){
+  .sp-pic{max-height:42vh;max-height:42dvh}
+  .sp-sub{font-size:17px}
+  .sp-hint{font-size:17px}
+}
+.sp-nw{white-space:nowrap}
+@media (min-width:700px){.sp-pic path{stroke-width:1.9}.sp-pic path.thin{stroke-width:1.3}}
+@media (max-height:620px){
+  #splash{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(44px + env(safe-area-inset-bottom))}
+  .sp-head{margin-bottom:8px}.sp-sub{margin-top:2px;font-size:14px}
+  .sp-pic{max-height:29vh;max-height:29dvh}
+  .sp-arrow{height:24px;margin:2px 0}
+  .sp-tag{margin-bottom:5px}
+  .sp-card{padding:7px 12px;margin-bottom:7px;font-size:16px}
+  .sp-hint{bottom:calc(14px + env(safe-area-inset-bottom));font-size:14px}
+}
+@keyframes sp-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes sp-fade{from{opacity:0}to{opacity:1}}
+@keyframes sp-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#splash.sp-static *{animation:none!important}
+#splash.sp-static .sp-hint{transition:none}
+@media (prefers-reduced-motion:reduce){#splash *{animation:none!important}#splash,#splash .sp-hint{transition:none}}
 </style>
 </head>
 <body>
+<div id="splash" role="dialog" aria-label="Заставка">
+  <div class="sp-wrap">
+    <div class="sp-head">
+      <h2 class="sp-title" id="spTitle">Кому на Руси жить хорошо</h2>
+      <div class="sp-sub">Н. А. Некрасов · поэма по тезисам</div>
+    </div>
+    <div class="sp-stage" id="spStage"></div>
+  </div>
+  <div class="sp-hint" id="spHint">Коснитесь, чтобы начать</div>
+</div>
+<script>
+(function(){
+  var sp=document.getElementById('splash'), de=document.documentElement;
+  de.classList.add('sp-lock');
+  // --- рисунки: массив [d, длительность, задержка, класс] ---
+  function P(d,t,dl,c){return {d:d,t:t,dl:dl,c:c||''};}
+  function man(x,y){ // человечек: голова, тело, руки, ноги; y — уровень плеч
+    return 'M'+(x-6)+' '+(y-13)+'a6 6 0 1 0 12 0a6 6 0 1 0 -12 0'+
+      'M'+x+' '+(y-7)+'L'+x+' '+(y+14)+
+      'M'+(x-7)+' '+(y+30)+'L'+x+' '+(y+14)+'L'+(x+7)+' '+(y+30)+
+      'M'+(x-9)+' '+(y+6)+'L'+x+' '+(y-2)+'L'+(x+9)+' '+(y+6);
+  }
+  function rays(){var s='',a=[-165,-140,-115,-90,-65,-40,-15];a.forEach(function(g){var r=g*Math.PI/180,c=Math.cos(r),n=Math.sin(r);
+    s+='M'+(160+c*50).toFixed(1)+' '+(150+n*50).toFixed(1)+'L'+(160+c*74).toFixed(1)+' '+(150+n*74).toFixed(1);});return s;}
+  var men=[];for(var i=0;i<7;i++)men.push(P(man(92+i*23,178),.35,.9+i*.22));
+  var stalks='',ears='';
+  for(var k=-4;k<=4;k++){var bx=120+k*6,mx=120+k*2,tx=120+k*10,ty=78-Math.abs(k)*2;
+    stalks+='M'+bx+' 206L'+mx+' 140L'+tx+' '+ty;
+    ears+='M'+tx+' '+ty+'C'+(tx-5)+' '+(ty-10)+' '+(tx-3)+' '+(ty-20)+' '+tx+' '+(ty-26)+'C'+(tx+3)+' '+(ty-20)+' '+(tx+5)+' '+(ty-10)+' '+tx+' '+ty;}
+
+  var S=[
+   {tag:'Пролог',cards:['Семь мужиков из семи деревень','Спор: «Кому живётся весело, вольготно на Руси?»','Зарок: не возвращаться, пока не узнают'],
+    pic:[P('M10 120C80 116 240 124 310 118',.6,0),
+         P('M60 236C110 190 140 150 152 121',.6,.3,'thin'),P('M262 236C210 190 180 150 168 121',.6,.4,'thin'),
+         P('M268 150L270 58M244 62L296 58L297 76L245 80Z',.6,.6)].concat(men).concat([P('M20 214l6 -10l4 8M292 212l5 -9l4 7M36 146l4 -7l3 6',.4,2.6,'thin')])},
+   {tag:'Пролог',cards:['Пахом ловит птенца пеночки','Выкуп за птенца — скатерть-самобранка','Сказочный приём: еда в пути обеспечена'],
+    pic:[P('M14 74C80 62 150 80 212 66',.6,0),P('M150 72C160 56 172 50 186 46M168 56l8 -10',.4,.4,'thin'),
+         P('M80 66C80 48 104 42 113 52C120 60 112 68 96 69C90 69 84 68 80 66Z',.6,.6),
+         P('M115 50L125 47L116 55',.3,1.1),P('M107 50l.5 .5',.2,1.3),P('M81 64L62 56L66 68Z',.3,1.2),P('M89 58C95 53 103 55 106 62',.3,1.4),
+         P('M96 69l-2 8M102 69l0 8',.2,1.5,'thin'),
+         P('M118 150L290 138L302 198L108 212Z',.8,1.7),
+         P('M124 162L134 156L144 162L154 156L164 162L174 156L184 162L194 156L204 162L214 156L224 162L234 156L244 162L254 156L264 162L274 156L284 160',.6,2.3,'thin'),
+         P('M118 214l-3 9M138 212l-3 9M158 211l-3 9M178 209l-3 9M198 208l-3 9M218 206l-3 9M238 205l-3 9M258 203l-3 9M278 202l-3 9M298 200l-3 9',.4,2.6,'thin'),
+         P('M176 184C176 160 236 158 236 180C236 192 176 194 176 184Z',.5,2.9),P('M192 170l6 10M206 167l5 10M220 168l4 8',.3,3.3,'thin')]},
+   {tag:'Пролог · Глава I. Поп',cards:['Кандидаты — верхи общества','Поп: «В чём счастие, по-вашему?»','У попа счастья нет — ищут дальше'],
+    txt:['помещику','чиновнику','попу','купчине','боярину','министру','царю'],
+    pic:[P('M64 30C64 22 256 22 256 30C256 38 64 38 64 30ZM64 30c-6 0 -8 8 -2 9',.5,0),P('M72 38L72 204M248 38L248 204',.5,.4),
+         P('M64 212C64 204 256 204 256 212C256 220 64 220 64 212ZM256 212c6 0 8 -8 2 -9',.5,.7),
+         P('M84 101C82 85 140 85 140 99C140 113 88 115 86 99',.5,2.9)]},
+   {tag:'Глава II. Сельская ярмонка · Глава III',cards:['Ярмарка в селе Кузьминском','«Пьяная ночь»: веселье рядом с горем','Голос народа — Яким Нагой'],
+    pic:[P('M10 202C100 196 220 206 310 199',.6,0),
+         P('M40 201L40 120L104 120L104 201',.6,.3),P('M52 120L52 100L92 100L92 120',.4,.7),
+         P('M50 100C50 82 72 74 72 60C72 74 94 82 94 100',.5,.9),P('M72 60L72 40M64 48L80 48',.3,1.2),
+         P('M64 201L64 174C64 162 80 162 80 174L80 201',.4,1.4),P('M48 150l0 -10c0 -6 8 -6 8 0l0 10M88 150l0 -10c0 -6 8 -6 8 0l0 10',.3,1.6,'thin'),
+         P('M176 201L176 140M284 201L284 140M166 142L230 104L294 142Z',.6,1.8),P('M230 104L230 76L256 83L230 90',.4,2.3),
+         P('M206 140L206 201M254 140L254 201M206 160C220 172 240 172 254 160',.5,2.5,'thin'),
+         P('M104 128C128 150 152 152 176 146',.4,2.9,'thin'),P('M116 138l2 9l5 -6M134 146l1 9l6 -5M152 149l0 9l6 -5',.4,3.1,'thin')]},
+   {tag:'Часть «Крестьянка»',cards:['Ищут счастливую среди женщин','Жизнь Матрёны — череда потерь','«Не дело — между бабами счастливую искать!..»'],
+    pic:[P(stalks,1,0),P(ears,.8,.9,'thin'),P('M100 136C110 148 130 148 140 136M100 144C110 156 130 156 140 144',.4,1.7),
+         P('M10 208C80 204 240 210 310 205',.5,1.9,'thin'),
+         P('M232 206L246 168M241 166L257 170',.4,2.2),P('M250 168C236 138 242 100 270 92C292 86 308 102 302 122C294 108 280 104 268 110C254 118 252 144 258 166',.8,2.4)]},
+   {tag:'Часть «Пир — на весь мир»',cards:['Гриша Добросклонов — сын бедного дьячка','Его путь — «народного заступника»','Его песня «Русь» — ответ поэмы'],
+    pic:[P('M10 150C100 146 220 154 310 148',.6,0),P('M118 150C118 94 202 94 202 150',.6,.4),P(rays(),.6,1),
+         P('M20 236L130 154M86 236L144 154M160 236L160 154M234 236L176 154M300 236L190 154',.9,1.6,'thin'),
+         P('M54 72q7 -7 14 0q7 -7 14 0M236 52q6 -6 12 0q6 -6 12 0M262 84q5 -5 10 0q5 -5 10 0',.5,2.6)]}
+  ];
+
+  var m=/[?&]scene=([1-6])(?:&|$)/.exec(location.search), last=0, n;
+  try{last=+localStorage.getItem('splashScene')||0;}catch(e){}
+  if(m) n=+m[1]; else { do{ n=1+Math.floor(Math.random()*6); }while(n===last); }
+  try{localStorage.setItem('splashScene',n);}catch(e){}
+  var sc=S[n-1], h='<svg class="sp-pic" viewBox="0 0 320 240" aria-hidden="true">';
+  sc.pic.forEach(function(p){h+='<path pathLength="1" class="'+p.c+'" d="'+p.d+'" style="--t:'+p.t+'s;--d:'+p.dl+'s"/>';});
+  if(sc.txt) sc.txt.forEach(function(w,i){h+='<text x="92" y="'+(62+i*21)+'" style="--d:'+(.9+i*.28).toFixed(2)+'s">'+w+'</text>';});
+  h+='</svg><svg class="sp-arrow" viewBox="0 0 34 34" aria-hidden="true"><path pathLength="1" d="M17 3C15 12 19 20 17 30M10 23L17 31L24 23" style="--t:.5s;--d:3.4s"/></svg>';
+  h+='<div class="sp-notes"><div class="sp-tag">'+sc.tag+'</div>';
+  sc.cards.forEach(function(c,i){c=c.replace(/[^\s«»]+-[^\s«»]+/g,function(w){return '<span class="sp-nw">'+w+'</span>';});
+    h+='<div class="sp-card" style="--d:'+(.4+i*1.1).toFixed(1)+'s"><b>'+(i+1)+'</b><span>'+c+'</span></div>';});
+  document.getElementById('spStage').innerHTML=h+'</div>';
+  sp.setAttribute('data-scene',n);
+
+  var title=document.getElementById('spTitle');
+  function fit(){title.classList.remove('sp-wrapok');title.style.fontSize='';
+    var fs=parseFloat(getComputedStyle(title).fontSize);
+    while(title.scrollWidth>title.clientWidth+1&&fs>20){fs-=1;title.style.fontSize=fs+'px';}
+    if(title.scrollWidth>title.clientWidth+1)title.classList.add('sp-wrapok');}
+  fit(); addEventListener('resize',fit);
+
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce) sp.classList.add('sp-static');
+  var t0=Date.now(), loaded=document.readyState==='complete', ready=false, done=false;
+  function tryReady(){ if(!done&&!ready&&loaded&&Date.now()-t0>=5000){ ready=true; sp.classList.add('sp-ready'); } }
+  addEventListener('load',function(){loaded=true;tryReady();});
+  setTimeout(tryReady,5000);
+  function close(){ if(done)return; done=true; sp.classList.add('sp-out'); de.classList.remove('sp-lock');
+    removeEventListener('resize',fit); setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp); }, reduce?0:320); }
+  setTimeout(close,10000);
+  sp.addEventListener('click',function(){ if(ready) close(); });
+  addEventListener('keydown',function(e){ if(ready&&(e.key==='Enter'||e.key===' ')) close(); });
+})();
+</script>
 <div class="top"><div class="top-in">
   <button class="icon-btn" id="menuBtn" aria-label="Оглавление">☰</button>
   <h1 id="topTitle">Кому на Руси жить хорошо</h1>
